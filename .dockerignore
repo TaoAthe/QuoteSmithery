@@ -1,0 +1,7 @@
+.git
+.env
+.env.*
+!.env.example
+*.log
+Thumbs.db
+htdocs/about.backup-*.php

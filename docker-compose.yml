@@ -1,0 +1,33 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-localrootpass}
+      MYSQL_DATABASE: myquotes
+      MYSQL_USER: ${MYSQL_USER:-quotes}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-localquotepass}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/setup.sql:/docker-entrypoint-initdb.d/01-setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:80"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: ${MYSQL_USER:-quotes}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-localquotepass}
+      MYSQL_DATABASE: myquotes
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
